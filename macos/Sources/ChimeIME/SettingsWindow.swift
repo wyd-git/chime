@@ -319,40 +319,53 @@ struct ChimeSettingsView: View {
                     // Live miniature preview of the selected candidate bar palette.
                     let activePalette = CandidateThemePalette.resolve(config.candidate_theme)
                     let previewFont = CGFloat(min(22, max(13, config.candidate_font_size)))
+                    let previewMetrics = activePalette.barMetrics(fontSize: previewFont, layout: .compactHorizontal)
                     let previewItems = ["清风", "轻风", "清丰", "青峰", "晴风"]
-                    HStack(spacing: 6) {
+                    let previewCorner = previewMetrics.fixedPanelCornerRadius
+                        ?? ((previewMetrics.cellHeight + previewMetrics.topInset + previewMetrics.bottomInset) / 2)
+                    HStack(spacing: previewMetrics.barSpacing) {
                         ForEach(Array(previewItems.enumerated()), id: \.offset) { idx, word in
-                            HStack(spacing: 3) {
+                            HStack(spacing: activePalette == .appleNative ? 1 : 3) {
                                 Text("\(idx + 1).")
-                                    .font(.system(size: max(11, round(previewFont * 0.82)), weight: .medium, design: .monospaced))
+                                    .font(.system(
+                                        size: max(11, round(previewFont * (activePalette == .appleNative ? 0.78 : 0.82))),
+                                        weight: activePalette == .appleNative ? .regular : .medium,
+                                        design: activePalette == .appleNative ? .default : .monospaced
+                                    ))
                                     .foregroundStyle(Color(nsColor: idx == 0 ? activePalette.selectedIndexText : activePalette.secondaryText))
                                 Text(word)
-                                    .font(.system(size: previewFont, weight: idx == 0 ? .semibold : .regular))
+                                    .font(.system(
+                                        size: previewFont,
+                                        weight: idx == 0 && activePalette != .appleNative ? .semibold : .regular
+                                    ))
                                     .foregroundStyle(Color(nsColor: idx == 0 ? activePalette.selectedPrimaryText : activePalette.primaryText))
                             }
-                            .padding(.horizontal, 7)
-                            .padding(.vertical, 4)
+                            .padding(.horizontal, previewMetrics.horizontalInset)
+                            .padding(.vertical, max(1, (previewMetrics.cellHeight - previewFont) / 2 - 1))
                             .background(
-                                RoundedRectangle(cornerRadius: 6)
+                                RoundedRectangle(cornerRadius: previewMetrics.cellCornerRadius, style: .continuous)
                                     .fill(Color(nsColor: idx == 0 ? activePalette.selectedBackground : activePalette.normalBackground))
                             )
                         }
                     }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 7)
+                    .padding(.leading, previewMetrics.leftInset)
+                    .padding(.trailing, previewMetrics.rightInset)
+                    .padding(.vertical, previewMetrics.topInset)
                     .background(
-                        RoundedRectangle(cornerRadius: 10)
+                        RoundedRectangle(cornerRadius: previewCorner, style: .continuous)
                             .fill(
-                                (activePalette == .system || activePalette == .appleNative)
-                                    ? Color(nsColor: .windowBackgroundColor).opacity(0.92)
-                                    : Color(nsColor: activePalette.panelTint)
+                                activePalette == .appleNative
+                                    ? Color(nsColor: .windowBackgroundColor).opacity(0.45)
+                                    : activePalette == .system
+                                        ? Color(nsColor: .windowBackgroundColor).opacity(0.92)
+                                        : Color(nsColor: activePalette.panelTint)
                             )
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: 10)
-                            .stroke(Color(nsColor: activePalette.borderColor), lineWidth: 0.75)
+                        RoundedRectangle(cornerRadius: previewCorner, style: .continuous)
+                            .stroke(Color(nsColor: activePalette.borderColor), lineWidth: previewMetrics.borderWidth)
                     )
-                    .shadow(color: .black.opacity(0.06), radius: 4, y: 1)
+                    .shadow(color: .black.opacity(activePalette == .appleNative ? 0.08 : 0.06), radius: 6, y: 1)
                     .padding(.top, 2)
                 }
 
