@@ -120,8 +120,40 @@ final class ReleaseContractTests: XCTestCase {
         let ids = ["system", "apple_native", "mist_blue", "celadon", "rice_paper", "sakura_mist", "ink_slate"]
         let resolved = ids.map { CandidateThemePalette.resolve($0) }
         XCTAssertEqual(Set(resolved).count, 7)
-        XCTAssertEqual(CandidateThemePalette.resolve("apple_native").selectedPrimaryText, .white)
         XCTAssertEqual(CandidateThemePalette.resolve("nonexistent_theme"), .system)
+
+        let apple = CandidateThemePalette.appleNative
+        let system = CandidateThemePalette.system
+        XCTAssertEqual(apple.panelTint, .clear)
+        XCTAssertEqual(apple.selectedBackground, .selectedContentBackgroundColor)
+        XCTAssertEqual(apple.selectedPrimaryText, .alternateSelectedControlTextColor)
+        XCTAssertEqual(system.selectedPrimaryText, system.primaryText)
+        XCTAssertNotEqual(apple.selectedBackground, apple.accentColor)
+
+        let appleBar = apple.barMetrics(fontSize: 15, layout: .compactHorizontal)
+        let systemBar = system.barMetrics(fontSize: 15, layout: .compactHorizontal)
+        XCTAssertLessThan(appleBar.cellHeight, systemBar.cellHeight)
+        XCTAssertLessThan(appleBar.barSpacing, systemBar.barSpacing)
+        XCTAssertLessThan(appleBar.horizontalInset, systemBar.horizontalInset)
+        XCTAssertNil(appleBar.fixedPanelCornerRadius)
+        XCTAssertEqual(systemBar.fixedPanelCornerRadius, 11)
+        XCTAssertEqual(systemBar.topInset, 7)
+        XCTAssertEqual(systemBar.leftInset, 10)
+        XCTAssertEqual(systemBar.barSpacing, 6)
+        XCTAssertEqual(systemBar.cellCornerRadius, 6)
+        XCTAssertFalse(systemBar.usesBareChevron)
+        XCTAssertTrue(appleBar.usesBareChevron)
+        XCTAssertEqual(appleBar.topInset, appleBar.bottomInset)
+        let outerRadius = (appleBar.cellHeight + appleBar.topInset + appleBar.bottomInset) / 2
+        XCTAssertEqual(outerRadius - appleBar.topInset, appleBar.cellCornerRadius, accuracy: 0.01)
+
+        let large = apple.barMetrics(fontSize: 28, layout: .compactHorizontal)
+        XCTAssertGreaterThan(large.leftInset, appleBar.leftInset)
+        let grid = apple.barMetrics(fontSize: 15, layout: .grid)
+        XCTAssertEqual(grid.fixedPanelCornerRadius, 12)
+        XCTAssertEqual(grid.cellCornerRadius, 5)
+        let vertical = apple.barMetrics(fontSize: 15, layout: .compactVertical)
+        XCTAssertEqual(vertical.fixedPanelCornerRadius, 10)
     }
 
     func testNetworkProxyParsingSupportsHttpSocksAndRejectsInvalid() {
